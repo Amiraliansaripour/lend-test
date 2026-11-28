@@ -14,13 +14,11 @@ import {
 
 import type { SiteTemplateImages } from '@/api/site-template';
 import { getSiteTemplateImages } from '@/api/site-template';
-import { applyBrandName, getTenantSlugFromWindow, getUploadUrl } from '@/lib/site-template';
+import { applyBrandName, getUploadUrl } from '@/lib/site-template';
 import { resolveSiteTemplate } from '@/lib/site-template-resolve';
 import { applySiteThemeColor } from '@/lib/site-template-theme';
 import { RETRY_DELAY_MS } from '@/queries/site-template';
 import { SiteTemplateLoader } from '@/components/site-template-loader';
-
-const SESSION_STORAGE_KEY = 'site-template-active';
 
 type CachedActiveTemplate = {
   template: SiteTemplateImages;
@@ -28,68 +26,41 @@ type CachedActiveTemplate = {
   isDefaultTenant: boolean;
 };
 
-/**
- * In-memory cache for the current JS runtime.
- * - Present after a successful fetch → SPA navigations reuse it (no API, no loader)
- * - Cleared on full page load / refresh → API is called again
- */
+/** Keep successful template responses available across client-side route changes. */
 let memoryCache: CachedActiveTemplate | null = null;
+
+const fallbackActiveTemplate: CachedActiveTemplate = {
+  template: {
+    name: 'لند',
+    phone: '',
+    email: '',
+    address: '',
+    favicon: '',
+    logo: '',
+    darkLogo: '',
+    lightLogo: '',
+    homeBanner: '',
+    homeBanner_Res: '',
+    slide_3: '',
+    creditCard: '',
+    cashCard: '',
+    store: '',
+    store_Res: '',
+    shopBanner: '',
+    shopBanner_Res: '',
+    merchantBanner: '',
+    merchantBanner_Res: '',
+    merchantSignupBanner: '',
+  },
+  tenantSlug: null,
+  isDefaultTenant: true,
+};
 
 /** Prevents duplicate in-flight fetches across Strict Mode remounts on the same page load. */
 let pageLoadFetchPromise: Promise<CachedActiveTemplate> | null = null;
 
-function readSessionCache(): CachedActiveTemplate | null {
-  if (typeof window === 'undefined') return null;
-
-  try {
-    const raw = sessionStorage.getItem(SESSION_STORAGE_KEY);
-    if (!raw) return null;
-
-    const parsed = JSON.parse(raw) as CachedActiveTemplate | SiteTemplateImages;
-
-    // Legacy cache: a bare template object without tenant metadata
-    if (parsed && typeof parsed === 'object' && !('template' in parsed) && 'name' in parsed) {
-      return {
-        template: parsed as SiteTemplateImages,
-        tenantSlug: getTenantSlugFromWindow(),
-        isDefaultTenant: !(parsed as SiteTemplateImages).companyName?.trim(),
-      };
-    }
-
-    const cached = parsed as CachedActiveTemplate;
-    if (!cached?.template) return null;
-
-    // Ignore cache from a different subdomain in the same browser profile (defensive).
-    const currentSlug = getTenantSlugFromWindow();
-    if ((cached.tenantSlug ?? null) !== (currentSlug ?? null)) {
-      return null;
-    }
-
-    return cached;
-  } catch {
-    return null;
-  }
-}
-
-function clearSessionCache() {
-  try {
-    sessionStorage.removeItem(SESSION_STORAGE_KEY);
-    // Clear previous key name if present
-    sessionStorage.removeItem('site-template-images');
-  } catch {
-    // ignore
-  }
-}
-
-function replaceSessionCache(data: CachedActiveTemplate) {
-  clearSessionCache();
+function replaceMemoryCache(data: CachedActiveTemplate) {
   memoryCache = data;
-
-  try {
-    sessionStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify(data));
-  } catch {
-    // Ignore quota / private-mode failures; memory cache still applies.
-  }
 }
 
 async function fetchSiteTemplateForPageLoad(): Promise<CachedActiveTemplate> {
@@ -104,7 +75,7 @@ async function fetchSiteTemplateForPageLoad(): Promise<CachedActiveTemplate> {
       tenantSlug: resolved.tenantSlug,
       isDefaultTenant: resolved.isDefaultTenant,
     };
-    replaceSessionCache(payload);
+    replaceMemoryCache(payload);
     return payload;
   })();
 
@@ -194,21 +165,12 @@ type SiteTemplateProviderProps = {
 
 export function SiteTemplateProvider({ children }: SiteTemplateProviderProps) {
   const isPageLoadRef = useRef(memoryCache === null);
-  const [active, setActive] = useState<CachedActiveTemplate | null>(() => memoryCache);
+  const [active, setActive] = useState<CachedActiveTemplate | null>(
+    () => memoryCache ?? fallbackActiveTemplate,
+  );
 
   useLayoutEffect(() => {
-    if (active) {
-      updateDocumentBranding(active);
-      return;
-    }
-
-    if (!isPageLoadRef.current) return;
-
-    const fromSession = readSessionCache();
-    if (fromSession) {
-      setActive(fromSession);
-      updateDocumentBranding(fromSession);
-    }
+    if (active) updateDocumentBranding(active);
   }, [active]);
 
   useEffect(() => {

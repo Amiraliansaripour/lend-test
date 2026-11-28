@@ -79,20 +79,20 @@ html body {
 
 :root {
   --radius: 0.625rem;
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.145 0 0);
+  --background: oklch(0.985 0.006 230);
+  --foreground: oklch(0.22 0.035 245);
   --card: oklch(1 0 0);
-  --card-foreground: oklch(0.145 0 0);
+  --card-foreground: oklch(0.22 0.035 245);
   --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.145 0 0);
-  --primary: oklch(0.205 0 0);
-  --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.97 0 0);
-  --secondary-foreground: oklch(0.205 0 0);
-  --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.556 0 0);
-  --accent: oklch(0.97 0 0);
-  --accent-foreground: oklch(0.205 0 0);
+  --popover-foreground: oklch(0.22 0.035 245);
+  --primary: oklch(0.31 0.075 242);
+  --primary-foreground: oklch(0.99 0.005 230);
+  --secondary: oklch(0.95 0.025 215);
+  --secondary-foreground: oklch(0.28 0.06 242);
+  --muted: oklch(0.96 0.012 230);
+  --muted-foreground: oklch(0.52 0.03 240);
+  --accent: oklch(0.92 0.055 205);
+  --accent-foreground: oklch(0.25 0.06 242);
   --destructive: oklch(0.577 0.245 27.325);
   --border: oklch(0.922 0 0);
   --input: oklch(0.922 0 0);
@@ -114,20 +114,20 @@ html body {
 
 .dark {
   /* Soft charcoal-blue — not pure black */
-  --background: oklch(0.26 0.014 255);
-  --foreground: oklch(0.96 0.008 255);
-  --card: oklch(0.3 0.016 255);
-  --card-foreground: oklch(0.96 0.008 255);
-  --popover: oklch(0.3 0.016 255);
-  --popover-foreground: oklch(0.96 0.008 255);
-  --primary: #4d9bff;
-  --primary-foreground: #ffffff;
-  --secondary: oklch(0.34 0.018 255);
-  --secondary-foreground: oklch(0.96 0.008 255);
-  --muted: oklch(0.34 0.018 255);
-  --muted-foreground: oklch(0.78 0.02 255);
-  --accent: oklch(0.34 0.018 255);
-  --accent-foreground: oklch(0.96 0.008 255);
+  --background: oklch(0.22 0.025 245);
+  --foreground: oklch(0.96 0.012 220);
+  --card: oklch(0.27 0.03 245);
+  --card-foreground: oklch(0.96 0.012 220);
+  --popover: oklch(0.27 0.03 245);
+  --popover-foreground: oklch(0.96 0.012 220);
+  --primary: oklch(0.79 0.13 205);
+  --primary-foreground: oklch(0.2 0.035 245);
+  --secondary: oklch(0.32 0.035 240);
+  --secondary-foreground: oklch(0.96 0.012 220);
+  --muted: oklch(0.32 0.035 240);
+  --muted-foreground: oklch(0.75 0.025 220);
+  --accent: oklch(0.34 0.055 215);
+  --accent-foreground: oklch(0.96 0.012 220);
   --destructive: oklch(0.704 0.191 22.216);
   --border: oklch(0.96 0.008 255 / 12%);
   --input: oklch(0.96 0.008 255 / 15%);
@@ -393,6 +393,84 @@ html.dark .landing-atmosphere {
 }
 
 @layer components {
+  .landing-page {
+    background: #f6f8fa;
+    color: #122436;
+  }
+
+  .landing-hero {
+    background-color: #052336;
+  }
+
+  .landing-arrow {
+    display: inline-flex;
+    width: 42px;
+    height: 42px;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid color-mix(in oklab, #12354b 18%, transparent);
+    border-radius: 999px;
+    background: white;
+    color: #12354b;
+    transition:
+      background-color 180ms ease,
+      color 180ms ease,
+      border-color 180ms ease;
+  }
+
+  .landing-arrow:hover {
+    border-color: #12354b;
+    background: #12354b;
+    color: white;
+  }
+
+  .landing-collection {
+    position: relative;
+    display: block;
+    min-width: min(82vw, 380px);
+    height: 390px;
+    flex: 0 0 min(82vw, 380px);
+    overflow: hidden;
+    border-radius: 26px;
+    scroll-snap-align: start;
+    background: #dceaf0;
+  }
+
+  .landing-collection-track,
+  .store-featured-track {
+    scrollbar-width: none;
+  }
+
+  .landing-collection-track::-webkit-scrollbar,
+  .store-featured-track::-webkit-scrollbar {
+    display: none;
+  }
+
+  .landing-stories {
+    background: #edf3f5;
+  }
+
+  .store-banner {
+    background-color: #06263f;
+  }
+
+  .store-discovery {
+    color: #122436;
+  }
+
+  .store-featured-card {
+    width: min(76vw, 320px);
+  }
+
+  .store-promo-card {
+    background: linear-gradient(120deg, #e7f4f5, #f1f6f7 60%, #e0eef3);
+  }
+
+  .store-promo-strip {
+    border: 1px solid #dce7eb;
+    background: #fff;
+  }
+
   .faq-item {
     animation: faq-rise 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
   }
