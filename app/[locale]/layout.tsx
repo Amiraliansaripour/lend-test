@@ -27,8 +27,9 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: 'Lend Site',
-  description: 'Lend financial services platform',
+  title: 'لند | خرید هوشمند با اعتبار',
+  description:
+    'فروشگاه‌های معتبر و راهکارهای اعتباری لند را کشف کنید؛ خریدی شفاف، امن و متناسب با نیاز شما.',
   manifest: '/manifest.json',
   appleWebApp: {
     capable: true,
